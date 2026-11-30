@@ -1,11 +1,15 @@
 import { Link } from "react-router-dom"
-import { useApiGet } from "../useApiGet"
+import { useQuery } from "@tanstack/react-query"
+import { tripListQuery } from "../features/trips/tripQueries"
+import { queryStatus } from "../shared/queryStatus"
 import ResourceState from "./ResourceState"
 import { TRIP_STATUS_LABELS } from "../tripStatus"
 import { formatDate, personName } from "../format"
 
-function TripsListPage({ token }) {
-  const { data: trips, status, error, reload } = useApiGet("/trips", token)
+function TripsListPage({ token, scope }) {
+  const query = useQuery(tripListQuery(scope, token))
+  const status = queryStatus(query)
+  const trips = query.data
 
   return (
     <div>
@@ -14,7 +18,9 @@ function TripsListPage({ token }) {
         <Link to="/admin/trajets/nouveau">+ Nouveau trajet</Link>
       </p>
 
-      <ResourceState status={status} error={error} onRetry={reload} />
+      <ResourceState status={status} error={query.error} onRetry={() => query.refetch()} />
+
+      {status === "ready" && query.isFetching && <p>Actualisation...</p>}
 
       {status === "ready" && trips.length === 0 && <p>Aucun trajet enregistré.</p>}
 

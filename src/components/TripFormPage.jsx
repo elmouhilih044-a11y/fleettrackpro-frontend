@@ -1,12 +1,15 @@
 import { useState } from "react"
 import { Link, useNavigate } from "react-router-dom"
+import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { useApiGet } from "../useApiGet"
 import { createTrip, errorMessage } from "../api"
+import { privateKeys } from "../shared/queryKeys"
 import ResourceState from "./ResourceState"
 import TripForm from "./TripForm"
 
-function TripFormPage({ token }) {
+function TripFormPage({ token, scope }) {
   const navigate = useNavigate()
+  const queryClient = useQueryClient()
   const driversRes = useApiGet("/users/drivers", token)
   const trucksRes = useApiGet("/trucks", token)
   const trailersRes = useApiGet("/trailers", token)
@@ -14,10 +17,16 @@ function TripFormPage({ token }) {
 
   const pending = [driversRes, trucksRes, trailersRes].find((res) => res.status !== "ready")
 
+  const mutation = useMutation({
+    mutationFn: (data) => createTrip(token, data),
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: privateKeys(scope).trips.all }),
+  })
+
   async function handleCreate(data) {
     setFormError("")
     try {
-      await createTrip(token, data)
+      await mutation.mutateAsync(data)
       navigate("/admin/trajets")
     } catch (caught) {
       setFormError(errorMessage(caught))

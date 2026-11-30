@@ -1,6 +1,9 @@
 import { useState } from "react"
 import { Link, useParams } from "react-router-dom"
-import { useApiGet } from "../useApiGet"
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { myTripDetailQuery } from "../features/trips/tripQueries"
+import { privateKeys } from "../shared/queryKeys"
+import { queryStatus } from "../shared/queryStatus"
 import { updateMyTripStatus, errorMessage } from "../api"
 import ResourceState from "./ResourceState"
 import { TRIP_STATUS_LABELS } from "../tripStatus"
@@ -11,24 +14,33 @@ const NEXT_STATUS = {
   in_progress: { value: "completed", label: "Terminer le trajet" },
 }
 
-function MyTripDetailPage({ token }) {
+function MyTripDetailPage({ token, scope }) {
   const { id } = useParams()
-  const { data: trip, status, error, reload } = useApiGet(`/my-trips/${id}`, token)
-  const [sending, setSending] = useState(false)
+  const queryClient = useQueryClient()
+  const query = useQuery(myTripDetailQuery(scope, token, id))
+  const status = queryStatus(query)
+  const trip = query.data
   const [actionError, setActionError] = useState("")
+
+  const mutation = useMutation({
+    mutationFn: (nextStatus) => updateMyTripStatus(token, id, nextStatus),
+    onSuccess: () => {
+      const keys = privateKeys(scope)
+      return Promise.all([
+        queryClient.invalidateQueries({ queryKey: keys.myTrips.all }),
+        queryClient.invalidateQueries({ queryKey: keys.trips.all }),
+      ])
+    },
+  })
 
   const next = status === "ready" ? NEXT_STATUS[trip.status] : undefined
 
   async function handleAdvance() {
-    setSending(true)
     setActionError("")
     try {
-      await updateMyTripStatus(token, id, next.value)
-      reload()
+      await mutation.mutateAsync(next.value)
     } catch (caught) {
       setActionError(errorMessage(caught))
-    } finally {
-      setSending(false)
     }
   }
 
@@ -39,7 +51,7 @@ function MyTripDetailPage({ token }) {
       </p>
       <h2>Détail du trajet</h2>
 
-      <ResourceState status={status} error={error} onRetry={reload} />
+      <ResourceState status={status} error={query.error} onRetry={() => query.refetch()} />
 
       {status === "ready" && (
         <div className="panel">
@@ -52,8 +64,8 @@ function MyTripDetailPage({ token }) {
           <p>Statut : {TRIP_STATUS_LABELS[trip.status]}</p>
 
           {next && (
-            <button onClick={handleAdvance} disabled={sending}>
-              {sending ? "Envoi en cours..." : next.label}
+            <button onClick={handleAdvance} disabled={mutation.isPending}>
+              {mutation.isPending ? "Envoi en cours..." : next.label}
             </button>
           )}
           {actionError && <p className="error" role="alert">{actionError}</p>}

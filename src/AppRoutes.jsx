@@ -21,6 +21,7 @@ import NotFoundPage from "./components/NotFoundPage"
 
 function AppRoutes({ session, onLogin, onLogout, loginLoading, loginError }) {
   const token = session?.token
+  const scope = session?.scope
   const user = session?.user
 
   return (
@@ -44,17 +45,17 @@ function AppRoutes({ session, onLogin, onLogout, loginLoading, loginError }) {
             <Route path="remorques" element={<TrailersListPage token={token} />} />
             <Route path="remorques/nouveau" element={<TrailerFormPage token={token} />} />
             <Route path="remorques/:id" element={<TrailerDetailPage token={token} />} />
-            <Route path="trajets" element={<TripsListPage token={token} />} />
-            <Route path="trajets/nouveau" element={<TripFormPage token={token} />} />
-            <Route path="trajets/:id" element={<TripDetailPage token={token} />} />
+            <Route path="trajets" element={<TripsListPage token={token} scope={scope} />} />
+            <Route path="trajets/nouveau" element={<TripFormPage token={token} scope={scope} />} />
+            <Route path="trajets/:id" element={<TripDetailPage token={token} scope={scope} />} />
           </Route>
         </Route>
 
         <Route element={<RequireRole session={session} role="driver" />}>
           <Route path="/chauffeur" element={<DriverLayout user={user} onLogout={onLogout} />}>
             <Route index element={<HomePage user={user} />} />
-            <Route path="trajets" element={<MyTripsPage token={token} />} />
-            <Route path="trajets/:id" element={<MyTripDetailPage token={token} />} />
+            <Route path="trajets" element={<MyTripsPage token={token} scope={scope} />} />
+            <Route path="trajets/:id" element={<MyTripDetailPage token={token} scope={scope} />} />
           </Route>
         </Route>
       </Route>
