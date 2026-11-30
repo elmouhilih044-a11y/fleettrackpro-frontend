@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react"
-import { BrowserRouter } from "react-router-dom"
+
 import { login, setUnauthorizedHandler } from "./api"
 import AppRoutes from "./AppRoutes"
 
@@ -35,16 +35,14 @@ function App() {
     setLoginError("")
   }
 
-  return (
-    <BrowserRouter>
-      <AppRoutes
-        session={session}
-        onLogin={handleLogin}
-        onLogout={handleLogout}
-        loginLoading={loginLoading}
-        loginError={loginError}
-      />
-    </BrowserRouter>
+    return (
+    <AppRoutes
+      session={session}
+      onLogin={handleLogin}
+      onLogout={handleLogout}
+      loginLoading={loginLoading}
+      loginError={loginError}
+    />
   )
 }
 

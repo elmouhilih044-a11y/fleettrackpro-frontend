@@ -1,5 +1,6 @@
 import { NavLink, Outlet } from "react-router-dom"
 import AppShell from "./AppShell"
+import DensityControl from "./DensityControl"
 
 function AdminLayout({ user, onLogout }) {
   const items = [
@@ -11,7 +12,7 @@ function AdminLayout({ user, onLogout }) {
   ]
 
   return (
-    <AppShell user={user} onLogout={onLogout}>
+        <AppShell user={user} onLogout={onLogout} headerExtra={<DensityControl />}>
       <div className="layout">
         <nav className="menu" aria-label="Menu administrateur">
           {items.map((item) => (

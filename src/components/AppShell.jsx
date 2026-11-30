@@ -1,4 +1,4 @@
-function AppShell({ user, onLogout, children }) {
+function AppShell({ user, onLogout, headerExtra, children }) {
   const roleLabel = user.role === "admin" ? "Admin" : "Chauffeur"
 
   return (
@@ -7,6 +7,7 @@ function AppShell({ user, onLogout, children }) {
         <span>
           {user.firstName} {user.lastName} ({roleLabel})
         </span>
+        {headerExtra}
         <button onClick={onLogout}>Se déconnecter</button>
       </header>
       <main className="app-main">{children}</main>

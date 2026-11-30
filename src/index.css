@@ -125,3 +125,7 @@ button:focus {
 .menu a:focus {
   outline: 3px solid #1a73e8;
 }
+.app-header {
+  gap: 12px;
+  flex-wrap: wrap;
+}
